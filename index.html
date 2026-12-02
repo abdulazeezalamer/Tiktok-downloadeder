@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TikDown Pro | تحميل فيديوهات تيك توك بدون علامة مائية</title>
 <meta name="description" content="ألصق رابط فيديو تيك توك وحمّله بدون علامة مائية بجودة HD، أو استخرج الصوت MP3 وحمّل صور الألبومات.">
+<meta name="author" content="عبدالعزيز الامير">
 <meta name="theme-color" content="#121214">
 <meta property="og:title" content="TikDown Pro | تحميل فيديوهات تيك توك">
 <meta property="og:description" content="تحميل فيديوهات تيك توك بدون علامة مائية، وصوت MP3 وصور.">
@@ -74,17 +75,23 @@ main{flex:1;width:100%;max-width:880px;margin:0 auto;padding:40px 16px}
 footer{border-top:1px solid var(--line);padding:20px 24px;text-align:center;font-size:12px;color:#71717a}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#27272a;border:1px solid #3f3f46;padding:10px 18px;border-radius:14px;font-size:14px;z-index:9}
 @media(max-width:700px){.res{grid-template-columns:1fr}.thumb{max-width:220px;margin:auto}.go{width:100%}header p{display:none}}
+.credit{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;background:linear-gradient(90deg,var(--pink),var(--cyan));color:#fff;font-weight:900;font-size:15px;text-align:center;letter-spacing:.3px}
+.credit span{background:rgba(0,0,0,.25);padding:2px 12px;border-radius:999px}
+.dev{display:inline-block;margin-top:14px;padding:6px 18px;border:1px solid var(--pink);border-radius:999px;font-weight:700;font-size:14px;color:var(--text);background:rgba(254,44,85,.1)}
+.dev b{color:var(--cyan)}
 </style>
 </head>
 <body>
+<div class="credit">👨‍💻 تطوير: <span>عبدالعزيز الامير</span></div>
 <header>
   <div class="logo" aria-hidden="true">🎬</div>
-  <div><h1>TikDown <b>Pro</b></h1><p>تحميل فيديوهات تيك توك بدقة عالية</p></div>
+  <div><h1>TikDown <b>Pro</b></h1><p>تحميل فيديوهات تيك توك بدقة عالية · تطوير عبدالعزيز الامير</p></div>
 </header>
 <main>
   <section class="hero">
     <h2>حمّل فيديوهات تيك توك <span class="grad">بدون علامة مائية</span></h2>
     <p>ألصق رابط الفيديو، واختر الجودة المناسبة. يدعم الفيديو، والصوت MP3، وصور الألبومات.</p>
+    <div class="dev">تطوير <b>عبدالعزيز الامير</b></div>
   </section>
   <section class="card box">
     <div class="row">
@@ -117,7 +124,7 @@ footer{border-top:1px solid var(--line);padding:20px 24px;text-align:center;font
     <div class="card"><span>📱</span><h4>يعمل على كل الأجهزة</h4><p>هاتف أو حاسوب، دون تثبيت أي برنامج.</p></div>
   </section>
 </main>
-<footer><p>© 2026 TikDown Pro. أداة مستقلة وغير تابعة لتيك توك. استخدمها للحفظ الشخصي فقط، واحترم حقوق أصحاب المحتوى.</p></footer>
+<footer><p>© 2026 TikDown Pro — تطوير عبدالعزيز الامير. أداة مستقلة وغير تابعة لتيك توك. استخدمها للحفظ الشخصي فقط، واحترم حقوق أصحاب المحتوى.</p></footer>
 <script>
 (() => {
 'use strict';
@@ -152,6 +159,11 @@ async function save(url, name, btn, autoYas = false) {
   if (btn) btn.classList.add('busy');
   if (label) label.textContent = 'جارِ التنزيل للاستوديو…';
   if (autoYas) $('loadText').textContent = 'جارِ تنزيل الفيديو تلقائياً...';
+  if (window.Android && Android.download) {
+    try { Android.download(url, name); toast('بدأ التنزيل… راجع الإشعارات أو مجلد التنزيلات.'); }
+    catch { toast('تعذّر بدء التنزيل.'); }
+    if (btn) btn.classList.remove('busy'); if (label) label.textContent = old; $('loading').hidden = true; return;
+  }
   try {
     const r = await fetch(url); if (!r.ok) throw new Error('http');
     const blob = await r.blob();
@@ -196,7 +208,7 @@ async function start(isAuto = false) {
   finally { busy = false; goBtn.disabled = false; }
 }
 const sync = () => { $('clear').hidden = !input.value; };
-$('paste').onclick = async () => { try { input.value = await navigator.clipboard.readText(); sync(); if (isTikTok(extract(input.value))) start(); } catch { input.focus(); showError('المتصفح منع الوصول للحافظة. الصق الرابط يدوياً (Ctrl+V).'); } };
+$('paste').onclick = async () => { try { input.value = (window.Android && Android.paste) ? Android.paste() : await navigator.clipboard.readText(); sync(); if (isTikTok(extract(input.value))) start(); } catch { input.focus(); showError('المتصفح منع الوصول للحافظة. الصق الرابط يدوياً (Ctrl+V).'); } };
 $('clear').onclick = () => { input.value = ''; sync(); hideError(); $('result').hidden = true; input.focus(); };
 $('histClear').onclick = () => { try { localStorage.removeItem(KEY); } catch {} drawHist(); };
 goBtn.onclick = () => start(false); input.addEventListener('input', sync); input.addEventListener('keydown', e => { if (e.key === 'Enter') start(false); });
@@ -205,5 +217,3 @@ const q = new URLSearchParams(location.search).get('url');
 if (q) { input.value = q; sync(); start(true); }
 })();
 </script>
-</body>
-</html>
